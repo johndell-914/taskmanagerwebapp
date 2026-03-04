@@ -5,9 +5,11 @@ const taskCount = document.querySelector("#task-count");
 const emptyState = document.querySelector("#empty-state");
 const clearCompletedButton = document.querySelector("#clear-completed");
 const filterButtons = document.querySelectorAll(".filter-button");
+const themeToggle = document.querySelector("#theme-toggle");
 
 let tasks = [];
 let activeFilter = "all";
+const THEME_STORAGE_KEY = "taskManagerTheme";
 
 const formatCount = (count) => `${count} task${count === 1 ? "" : "s"}`;
 
@@ -96,6 +98,35 @@ const setFilter = (filter) => {
   renderTasks();
 };
 
+const updateThemeToggle = (theme) => {
+  const isDark = theme === "dark";
+  themeToggle.setAttribute("aria-pressed", String(isDark));
+  themeToggle.setAttribute(
+    "aria-label",
+    isDark ? "Disable dark mode" : "Enable dark mode"
+  );
+  themeToggle.textContent = isDark ? "Light mode" : "Dark mode";
+};
+
+const applyTheme = (theme) => {
+  if (theme === "dark") {
+    document.documentElement.setAttribute("data-theme", "dark");
+  } else {
+    document.documentElement.removeAttribute("data-theme");
+  }
+  updateThemeToggle(theme);
+};
+
+const getPreferredTheme = () => {
+  const storedTheme = localStorage.getItem(THEME_STORAGE_KEY);
+  if (storedTheme) {
+    return storedTheme;
+  }
+  return window.matchMedia("(prefers-color-scheme: dark)").matches
+    ? "dark"
+    : "light";
+};
+
 const addTask = (title) => {
   const trimmed = title.trim();
   if (!trimmed) {
@@ -133,8 +164,13 @@ const clearCompleted = () => {
 };
 
 taskForm.addEventListener("submit", (event) => {
-  event.preventDefault();
-  addTask(taskInput.value);
+    event.preventDefault();
+    const trimmed = taskInput.value.trim();
+    if (!trimmed) {
+        taskInput.focus();
+        return;
+    }
+    addTask(trimmed);
 });
 
 clearCompletedButton.addEventListener("click", clearCompleted);
@@ -143,4 +179,13 @@ filterButtons.forEach((button) => {
   button.addEventListener("click", () => setFilter(button.dataset.filter));
 });
 
+themeToggle.addEventListener("click", () => {
+  const nextTheme = document.documentElement.hasAttribute("data-theme")
+    ? "light"
+    : "dark";
+  localStorage.setItem(THEME_STORAGE_KEY, nextTheme);
+  applyTheme(nextTheme);
+});
+
+applyTheme(getPreferredTheme());
 renderTasks();
