@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Task Manager</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container">
+        <h1>Task Manager</h1>
+        <p class="subtitle">Plan, track, and complete your tasks efficiently.</p>
+      </div>
+    </header>
+
+    <main class="container" id="main-content">
+      <section class="card" aria-labelledby="task-form-title">
+        <div class="card-header">
+          <h2 id="task-form-title">Add a new task</h2>
+          <p class="card-description">Use clear, short descriptions for better focus.</p>
+        </div>
+
+        <form id="task-form" class="task-form" aria-describedby="task-form-hint">
+          <label for="task-input" class="sr-only">Task description</label>
+          <input
+            id="task-input"
+            name="task"
+            type="text"
+            placeholder="e.g. Prepare weekly report"
+            autocomplete="off"
+            required
+          />
+          <button type="submit" class="primary-button">Add task</button>
+          <p id="task-form-hint" class="hint">Press Enter to add your task.</p>
+        </form>
+      </section>
+
+      <section class="card" aria-labelledby="task-list-title">
+        <div class="card-header">
+          <h2 id="task-list-title">Your tasks</h2>
+          <p class="card-description">
+            Mark tasks as completed or remove them when they are no longer needed.
+          </p>
+        </div>
+
+        <div class="task-toolbar" aria-live="polite">
+          <span id="task-count" class="task-count">0 tasks</span>
+          <button id="clear-completed" class="ghost-button" type="button">
+            Clear completed
+          </button>
+        </div>
+
+        <ul id="task-list" class="task-list" role="list" aria-live="polite"></ul>
+        <p id="empty-state" class="empty-state" role="status" aria-live="polite">
+          You are all caught up. Add your first task above.
+        </p>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <p>Stay focused. Stay productive.</p>
+      </div>
+    </footer>
+
+    <script src="script.js" defer></script>
+  </body>
+</html>
