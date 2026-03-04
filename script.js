@@ -4,16 +4,29 @@ const taskList = document.querySelector("#task-list");
 const taskCount = document.querySelector("#task-count");
 const emptyState = document.querySelector("#empty-state");
 const clearCompletedButton = document.querySelector("#clear-completed");
+const filterButtons = document.querySelectorAll(".filter-button");
 
 let tasks = [];
+let activeFilter = "all";
 
 const formatCount = (count) => `${count} task${count === 1 ? "" : "s"}`;
 
 const updateCounts = () => {
   const remaining = tasks.filter((task) => !task.completed).length;
   taskCount.textContent = formatCount(remaining);
-  emptyState.hidden = tasks.length > 0;
   clearCompletedButton.disabled = !tasks.some((task) => task.completed);
+};
+
+const getFilteredTasks = () => {
+  if (activeFilter === "completed") {
+    return tasks.filter((task) => task.completed);
+  }
+
+  if (activeFilter === "active") {
+    return tasks.filter((task) => !task.completed);
+  }
+
+  return tasks;
 };
 
 const createTaskItem = (task) => {
@@ -59,8 +72,28 @@ const createTaskItem = (task) => {
 
 const renderTasks = () => {
   taskList.innerHTML = "";
-  tasks.forEach((task) => taskList.appendChild(createTaskItem(task)));
+  const filteredTasks = getFilteredTasks();
+
+  filteredTasks.forEach((task) => taskList.appendChild(createTaskItem(task)));
+  emptyState.hidden = filteredTasks.length > 0;
+
+  if (tasks.length === 0) {
+    emptyState.textContent = "You are all caught up. Add your first task above.";
+  } else if (filteredTasks.length === 0) {
+    emptyState.textContent = "No tasks match this filter.";
+  }
+
   updateCounts();
+};
+
+const setFilter = (filter) => {
+  activeFilter = filter;
+  filterButtons.forEach((button) => {
+    const isActive = button.dataset.filter === filter;
+    button.classList.toggle("is-active", isActive);
+    button.setAttribute("aria-pressed", String(isActive));
+  });
+  renderTasks();
 };
 
 const addTask = (title) => {
@@ -105,5 +138,9 @@ taskForm.addEventListener("submit", (event) => {
 });
 
 clearCompletedButton.addEventListener("click", clearCompleted);
+
+filterButtons.forEach((button) => {
+  button.addEventListener("click", () => setFilter(button.dataset.filter));
+});
 
 renderTasks();
